@@ -204,3 +204,4 @@ class KrakenDataSource(PriceDataSource):
         except Exception as e:
             logger.error(f"Kraken: Error getting asset info for {symbol}: {e}")
             raise
+

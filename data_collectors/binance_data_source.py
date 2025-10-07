@@ -261,3 +261,4 @@ class BinanceDataSource(PriceDataSource):
         except Exception as e:
             logger.error(f"Binance connection test failed: {e}")
             return False
+

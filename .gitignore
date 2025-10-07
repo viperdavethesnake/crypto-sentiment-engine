@@ -73,3 +73,4 @@ dmypy.json
 # Project specific
 investment_signals.csv
 *.pid
+

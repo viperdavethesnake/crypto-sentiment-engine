@@ -157,3 +157,4 @@ class PriceDataSource(ABC):
             'success_rate': success_rate,
             'last_error': self.last_error
         }
+

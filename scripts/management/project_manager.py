@@ -88,9 +88,9 @@ class ProjectManager:
             },
             'dashboard': {
                 'type': 'streamlit',
-                'script': 'dashboard.py', 
+                'script': 'web/dashboard.py', 
                 'health_check': self._check_dashboard_health,
-                'start_cmd': 'poetry run streamlit run dashboard.py --server.port 8501 --server.address 0.0.0.0',
+                'start_cmd': 'poetry run streamlit run web/dashboard.py --server.port 8501 --server.address 0.0.0.0',
                 'stop_cmd': None,  # Will use PID management
                 'required': False,
                 'pid_file': '.dashboard.pid',
@@ -102,7 +102,7 @@ class ProjectManager:
             'pyproject.toml', 
             'main.py',
             'orchestrator.py',
-            'dashboard.py',
+            'web/dashboard.py',
             'price_sources_config.json'
         ]
         self.required_dirs = [

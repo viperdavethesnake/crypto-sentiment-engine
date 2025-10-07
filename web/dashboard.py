@@ -22,7 +22,7 @@ from pathlib import Path
 try:
     from clickhouse_driver import Client
     import redis
-    from prediction_tracker import PredictionTracker
+    from prediction.prediction_tracker import PredictionTracker
     DB_AVAILABLE = True
 except ImportError:
     DB_AVAILABLE = False
@@ -155,8 +155,8 @@ def get_database_data():
 def get_investment_signals():
     """Get current investment signals."""
     try:
-        if os.path.exists('investment_signals.csv'):
-            df = pd.read_csv('investment_signals.csv')
+        if os.path.exists('data/output/investment_signals.csv'):
+            df = pd.read_csv('data/output/investment_signals.csv')
             return df, None
         else:
             return None, "Investment signals file not found"
@@ -644,7 +644,7 @@ def main():
                     <strong>📊 Confidence Breakdown:</strong><br>
                     • Social Volume: {top_pick.get('social_volume', 0):,} mentions<br>
                     • Sentiment Score: {top_pick.get('weighted_sentiment_score', 0):.3f}<br>
-                    • Final Score: {top_pick.get('final_score', 0):.3f}
+                    • Confidence Score: {top_pick.get('confidence', 0):.3f}
                 </div>
                 <div>
                     <strong>🎯 Key Factors:</strong><br>
@@ -772,7 +772,7 @@ def main():
                 st.write(f"🎯 {confidence:.1f}%")
             
             with col4:
-                st.write(f"📊 {row['final_score']:.3f}")
+                st.write(f"📊 {row['confidence']:.3f}")
         
         # Signals chart
         st.subheader("📈 Investment Signals Visualization")
@@ -780,7 +780,7 @@ def main():
         fig = px.bar(
             top_signals, 
             x='asset', 
-            y='final_score',
+            y='confidence',
             color='confidence',
             title="Investment Signals by Score",
             color_continuous_scale='RdYlGn'
