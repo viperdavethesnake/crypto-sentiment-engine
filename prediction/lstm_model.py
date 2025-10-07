@@ -125,9 +125,39 @@ class LSTMSignalGenerator:
             future_change = features_df['price_momentum_48h'].shift(-12).fillna(0)
             labels = (future_change > 0).astype(int).values
         else:
-            # Fallback: random labels for demonstration
-            logger.warning("No price_momentum_48h found, using dummy labels")
-            labels = np.random.randint(0, 2, len(features_df))
+            # Try to get real price data to create proper labels
+            logger.warning("No price_momentum_48h found, attempting to get real price data")
+            try:
+                from data_collectors.multi_source_price_manager import MultiSourcePriceManager
+                
+                # Initialize multi-source price manager
+                config_path = os.path.join(os.path.dirname(__file__), '..', 'price_sources_config.json')
+                price_manager = MultiSourcePriceManager(config_file=config_path)
+                
+                # Get real price data for Bitcoin (default asset for labels)
+                price_data, metadata = price_manager.get_historical_data(
+                    symbol='Bitcoin',
+                    days=30,
+                    interval='4h',
+                    validate=True
+                )
+                
+                logger.info(f"Retrieved price data from {metadata['primary_source']} for label creation")
+                
+                if not price_data.empty and len(price_data) >= len(features_df):
+                    # Calculate real price momentum
+                    price_data = price_data.tail(len(features_df)).reset_index(drop=True)
+                    price_momentum = price_data['close'].pct_change(12)  # 48-hour momentum
+                    future_change = price_momentum.shift(-12).fillna(0)
+                    labels = (future_change > 0).astype(int).values
+                    logger.info("Created labels from validated real price data")
+                else:
+                    raise Exception("Insufficient real price data")
+                    
+            except Exception as e:
+                logger.error(f"Failed to get real price data for labels: {e}")
+                logger.critical("CANNOT CREATE VALID LABELS WITHOUT REAL PRICE DATA - SYSTEM WILL NOT PROCEED")
+                raise ValueError(f"Unable to create prediction labels without real market data: {e}. System cannot proceed with fake labels.")
         
         # Create sequences
         X, y = [], []

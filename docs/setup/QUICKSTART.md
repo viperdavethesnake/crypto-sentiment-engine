@@ -4,9 +4,10 @@ Get up and running with the Crypto Sentiment Engine in 5 minutes!
 
 ## Prerequisites
 
-- Python 3.9 or higher
-- Poetry (install with: `pip install poetry`)
+- **Python 3.12 or higher** (required for latest dependencies)
+- Poetry 2.1.4+ (install with: `pip install poetry`)
 - API credentials for Reddit and X (Twitter)
+- Docker (for ClickHouse and Redis) - optional but recommended
 
 ---
 
@@ -56,11 +57,30 @@ X_BEARER_TOKEN=your_x_bearer_token
 
 ## Step 3: Run the Engine
 
+### Option A: Automated Script (Recommended) 🚀
+
+```bash
+# Make script executable (first time only)
+chmod +x run_pipeline.sh
+
+# Run the pipeline
+./run_pipeline.sh
+```
+
+The script will automatically:
+- ✅ Validate your `.env` file
+- ✅ Check all required environment variables
+- ✅ Verify Poetry installation
+- ✅ Execute the pipeline with error handling
+- ✅ Provide color-coded progress logs
+
+### Option B: Manual Execution
+
 ```bash
 poetry run python main.py
 ```
 
-This will:
+Both methods will:
 1. ✓ Collect social media data for 20 major cryptocurrencies
 2. ✓ Analyze sentiment using FinBERT
 3. ✓ Train LSTM models for predictions

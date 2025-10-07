@@ -84,8 +84,8 @@ class SentimentPipeline:
                 # 2. Preprocess and analyze sentiment
                 results = []
                 for idx, row in combined_df.iterrows():
-                    # Clean text
-                    cleaned_text = self.preprocessor.clean_and_tokenize(row['raw_text'])
+                    # Clean text with automatic truncation for FinBERT
+                    cleaned_text = self.preprocessor.clean_and_tokenize_with_truncation(row['raw_text'])
                     
                     # Analyze sentiment
                     sentiment_result = self.sentiment_analyzer.analyze(cleaned_text)

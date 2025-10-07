@@ -71,20 +71,54 @@ def prepare_lstm_features(
         df['sentiment_ma_12h'] = df['weighted_score'].rolling(window=3).mean()
         df['sentiment_ma_48h'] = df['weighted_score'].rolling(window=12).mean()
         
-        # Generate dummy price/volume data for now
-        # In production, this would come from a real financial API
-        np.random.seed(42)  # For reproducibility
-        base_price = 50000  # Example base price for BTC
+        # Get real price/volume data from multi-source price manager
+        from data_collectors.multi_source_price_manager import MultiSourcePriceManager
         
-        df['price'] = base_price + np.cumsum(np.random.randn(len(df)) * 100)
-        df['volume'] = np.random.lognormal(20, 1, len(df))
-        df['price_change_24h'] = df['price'].pct_change(6)  # 6 * 4-hour periods = 24 hours
-        df['price_momentum_48h'] = df['price'].pct_change(12)
-        df['volume_ma_24h'] = df['volume'].rolling(window=6).mean()
-        
-        # Technical indicators (dummy)
-        df['rsi'] = 50 + np.random.randn(len(df)) * 10
-        df['price_ma_7d'] = df['price'].rolling(window=42).mean()  # 42 * 4-hour periods = 7 days
+        try:
+            # Initialize multi-source price manager with config
+            config_path = os.path.join(os.path.dirname(__file__), '..', 'price_sources_config.json')
+            price_manager = MultiSourcePriceManager(config_file=config_path)
+            
+            # Get the first asset from the dataframe to determine which symbol to use
+            if not df.empty:
+                first_asset = df['asset_symbol'].iloc[0] if 'asset_symbol' in df.columns else 'Bitcoin'
+                
+                # Fetch real OHLCV data (last 7 days, 4-hour intervals) with cross-validation
+                price_data, metadata = price_manager.get_historical_data(
+                    symbol=first_asset,
+                    days=7,
+                    interval='4h',
+                    validate=True
+                )
+                
+                logger.info(f"Retrieved price data from {metadata['primary_source']} with {metadata['data_points']} points")
+                if metadata.get('validation_result'):
+                    logger.info(f"Data quality: {metadata['validation_result'].get('overall_quality', 'unknown')}")
+                
+                if not price_data.empty and len(price_data) >= len(df):
+                    # Use real price data
+                    price_data = price_data.tail(len(df)).reset_index(drop=True)
+                    df['price'] = price_data['close'].values
+                    df['volume'] = price_data['volume'].values
+                    df['price_change_24h'] = df['price'].pct_change(6)  # 6 * 4-hour periods = 24 hours
+                    df['price_momentum_48h'] = df['price'].pct_change(12)
+                    df['volume_ma_24h'] = df['volume'].rolling(window=6).mean()
+                    
+                    # Calculate real technical indicators
+                    df['rsi'] = _calculate_rsi(df['price'])
+                    df['price_ma_7d'] = df['price'].rolling(window=42).mean()  # 42 * 4-hour periods = 7 days
+                    
+                    logger.info(f"Using validated real price data for {first_asset} from {metadata['primary_source']}")
+                else:
+                    raise Exception("Insufficient price data from multi-source manager")
+                    
+            else:
+                raise Exception("Empty dataframe provided")
+                
+        except Exception as e:
+            logger.error(f"Failed to get real price data from multi-source manager: {e}")
+            logger.critical("CANNOT PROCEED WITHOUT REAL PRICE DATA - SYSTEM WILL NOT USE FAKE DATA")
+            raise ValueError(f"Unable to obtain real market data for feature engineering: {e}. System cannot proceed with fake data.")
         
         # Create interaction features
         df['sentiment_volume_interaction'] = df['weighted_score'] * df['social_volume']
@@ -290,3 +324,21 @@ class FeatureEngineer:
             "rolling_windows": [6, 12, 24, 48],
             "include_technical": True
         }
+
+def _calculate_rsi(prices, window=14):
+    """
+    Calculate Relative Strength Index (RSI) for price data.
+    
+    Args:
+        prices: Series of price values
+        window: RSI calculation window (default 14)
+        
+    Returns:
+        Series of RSI values
+    """
+    delta = prices.diff()
+    gain = (delta.where(delta > 0, 0)).rolling(window=window).mean()
+    loss = (-delta.where(delta < 0, 0)).rolling(window=window).mean()
+    rs = gain / loss
+    rsi = 100 - (100 / (1 + rs))
+    return rsi.fillna(50)  # Fill NaN with neutral RSI value

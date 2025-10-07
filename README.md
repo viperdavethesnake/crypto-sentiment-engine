@@ -125,11 +125,33 @@ graph TB
 
 ## 🚀 Quick Start
 
+**Get running in 5 minutes!**
+
+```bash
+# 1. Clone and setup
+git clone <repository-url>
+cd crypto-sentiment-engine
+poetry install
+
+# 2. Configure environment (create .env file)
+# See docs/setup/QUICKSTART_GUIDE.md for details
+
+# 3. Start everything
+chmod +x scripts/management/manage.sh
+./scripts/management/manage.sh setup
+./scripts/management/manage.sh start
+
+# 4. Access dashboard
+# http://localhost:8501
+```
+
+**📖 [Complete Quick Start Guide](docs/setup/QUICKSTART_GUIDE.md)** - Detailed 5-minute setup
+
 ### Prerequisites
-- Python 3.9+
+- Python 3.12+
 - Poetry (dependency management)
 - Docker & Docker Compose
-- API Keys: X/Twitter, Reddit, Binance (optional)
+- API Keys: X/Twitter, Reddit
 
 ### Installation
 
@@ -427,11 +449,17 @@ poetry run flake8 .
 
 ## 📚 Documentation
 
-- [API Documentation](API_DOCUMENTATION.md)
-- [Storage Architecture](STORAGE_UPGRADE.md)
-- [Data Pipeline Architecture](DATA_PIPELINE_ARCHITECTURE.md)
-- [MLOps Implementation](PHASE_8_MLOPS_COMPLETE.md)
-- [Setup Guide](SETUP_GUIDE.md)
+**📖 [Complete Documentation](docs/README.md)** - Organized documentation hub
+
+### **Quick Links:**
+- **[🚀 Quick Start](docs/setup/QUICKSTART_GUIDE.md)** - Get running in 5 minutes
+- **[🔧 Setup Guide](docs/setup/SETUP_GUIDE.md)** - Detailed installation guide  
+- **[🏗️ Architecture](docs/architecture/DATA_PIPELINE_ARCHITECTURE.md)** - System design overview
+- **[📊 Status Report](docs/status/STATUS_REPORT_2025-10-06.md)** - Current system status
+- **[🔧 Project Management](docs/management/PROJECT_MANAGEMENT.md)** - Service orchestration
+- **[🌐 API Reference](docs/api/API_DOCUMENTATION.md)** - Complete API documentation
+- **[🛠️ Scripts](scripts/README.md)** - Utility and management scripts
+- **[📁 Project Structure](docs/PROJECT_STRUCTURE.md)** - Complete directory organization guide
 
 ## 🤝 Contributing
 

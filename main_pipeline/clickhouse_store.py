@@ -127,9 +127,9 @@ class ClickHouseDataStore:
                     'author_id': record.get('author_id', '')
                 })
             
-            # Insert data
+            # Insert data (created_at will use DEFAULT now())
             self.client.execute(
-                'INSERT INTO sentiment_data VALUES',
+                'INSERT INTO sentiment_data (asset_symbol, timestamp, source, raw_text, cleaned_text, sentiment_label, sentiment_score, polarity_score, author_follower_count, upvote_score, weighted_score, social_volume, post_id, subreddit, author_id) VALUES',
                 records
             )
             

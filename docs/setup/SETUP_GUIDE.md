@@ -2,10 +2,11 @@
 
 ## Prerequisites
 
-- Python 3.9+
+- **Python 3.12+** (required for pandas-ta and numpy 2.x compatibility)
 - Docker and Docker Compose
-- Poetry for dependency management
+- Poetry 2.1.4+ for dependency management
 - API credentials for Reddit and X (Twitter)
+- CUDA-capable GPU (optional, for faster sentiment analysis)
 
 ---
 
@@ -229,10 +230,35 @@ CRYPTO SENTIMENT ENGINE - STARTING
 
 ## Step 6: Run the Complete System
 
-### Terminal 1: Run Pipeline (Data Collection & Analysis)
+### Quick Start with Automated Script (Recommended)
+
+Use the provided `run_pipeline.sh` script for automated execution with built-in error checking:
 
 ```bash
-cd /space/projects/crypto101/crypto-sentiment-engine
+cd /space/projects/crypto-sentiment-engine
+
+# Make script executable (first time only)
+chmod +x run_pipeline.sh
+
+# Run the pipeline
+./run_pipeline.sh
+```
+
+The script will automatically:
+- ✅ Validate `.env` file exists
+- ✅ Load all environment variables
+- ✅ Verify required credentials are set
+- ✅ Check Poetry installation
+- ✅ Execute the pipeline with proper error handling
+- ✅ Provide color-coded log output
+- ✅ Report exit codes on failure
+
+### Manual Execution (Alternative)
+
+If you prefer to run manually:
+
+```bash
+cd /space/projects/crypto-sentiment-engine
 poetry run python main.py
 ```
 
